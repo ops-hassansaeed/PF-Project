@@ -1,0 +1,2 @@
+STATUS ERROR
+MESSAGE No_orders_waiting

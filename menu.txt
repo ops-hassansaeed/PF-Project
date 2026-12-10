@@ -1,0 +1,6 @@
+1 Chicken_Burger 450 8
+2 Beef_Burger 550 10
+3 Chicken_Biryani 380 5
+4 Pizza 1200 15
+5 Fries 250 4
+6 Cold_Drink 120 1
