@@ -67,15 +67,14 @@ int takeOrder(ifstream &input, int order[][2], int menuCount)
 }
 
 // ---------------- MEMBER 3: KITCHEN (CHEF) ----------------
+// RECURSION: total cooking time = last line + total of the lines before it
 int cookingTime(int order[][2], int lines, int menu[][2])
 {
-    int total = 0;
-    for (int i = 0; i < lines; i++)
-    {
-        int index = order[i][0] - 1;   // code 1 is at index 0
-        total = total + menu[index][1] * order[i][1];
-    }
-    return total;
+    if (lines == 0)                      // base case: no lines left
+        return 0;
+    int index = order[lines - 1][0] - 1; // code 1 is at index 0
+    return menu[index][1] * order[lines - 1][1]
+           + cookingTime(order, lines - 1, menu);   // recursive call
 }
 
 // removes the oldest order (first come, first served)
@@ -113,7 +112,7 @@ void serveNextOrder()
 // ---------------- MEMBER 4: WAITER (ID + QUEUE) ----------------
 // returns the new customer number, or 0 if the kitchen is full
 // waitTime[0] receives the total waiting seconds
-int addToQueue(int cookTime, int waitTime[])
+int addToQueue(int cookTime, int *waitTime)
 {
     int count = 0, number, seconds;
     int total = 0;
@@ -143,7 +142,7 @@ int addToQueue(int cookTime, int waitTime[])
     out << customer << " " << cookTime << endl;
     out.close();
 
-    waitTime[0] = total + cookTime;
+    *waitTime = total + cookTime;   // POINTER: writes into main's variable
     return customer;
 }
 
@@ -197,7 +196,7 @@ int main()
     string names[MAX_MENU];
     int menu[MAX_MENU][2];
     int order[MAX_ORDER][2];
-    int waitTime[1];
+    int waitTime = 0;
 
     ifstream input("input.txt");
     string command;
@@ -222,13 +221,13 @@ int main()
         else
         {
             int cookTime = cookingTime(order, lines, menu);
-            int customer = addToQueue(cookTime, waitTime);
+            int customer = addToQueue(cookTime, &waitTime);
 
             if (customer == 0)
                 writeError("Kitchen_is_full");
             else
                 generateBill(customer, customerName, order, lines,
-                             names, menu, cookTime, waitTime[0]);
+                             names, menu, cookTime, waitTime);
         }
     }
     else
